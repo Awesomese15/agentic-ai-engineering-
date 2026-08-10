@@ -41,7 +41,7 @@ class Agent:
         context = user_input
         for _ in range(self._max_iterations):
 
-            raw_response = self._llm.generate(user_input)
+            raw_response = self._llm.generate(context)
             message = parse_response(raw_response)
 
             if(isinstance(message, FinalAnswer)):
@@ -62,6 +62,6 @@ class Agent:
                 )
                 continue
 
-        raise TypeError(
-            f"Unsupported response type: {type(message).__name__} "
+        raise RuntimeError(
+            f"Agent exceeded maximum iterations: {self._max_iterations}"
         )
