@@ -2,18 +2,10 @@ from agent.executor.tool_executor import ToolExecutor
 from agent.llm.client import LLMClient
 from agent.protocol.message import FinalAnswer, ToolCall
 from agent.protocol.parser import parse_response
+from agent.protocol.message import Observation
 
 
 class Agent:
-
-    """
-    Coordinates the complete lifecycle of an AI agent.
-
-    The Agent itself contains no business logic.
-    It orchestrates interactions between the language model,
-    parser, and tool executor.
-    """
-
     """
     Coordinates the complete lifecycle of an AI agent.
 
@@ -46,14 +38,29 @@ class Agent:
         A future version will evolve into the complete
         Think → Act → Observe loop.
         """
-        raw_response = self._llm.generate(user_input)
-        message = parse_response(raw_response)
+        context = user_input
+        for _ in range(self._max_iterations):
 
-        if(isinstance(message, FinalAnswer)):
-            return message.answer
-        
-        if(isinstance(message, ToolCall)):
-            return self._executor.execute(message)
+            raw_response = self._llm.generate(user_input)
+            message = parse_response(raw_response)
+
+            if(isinstance(message, FinalAnswer)):
+                return message.answer
+            
+            if(isinstance(message, ToolCall)):
+                result = self._executor.execute(message)
+
+                observation = Observation(
+                    tool=message.tool,
+                    content=str(result)
+                )
+
+                context = (
+                    f"{context}\n"
+                    f"Observation from tool {observation.tool}\n"
+                    f"{observation.content}"
+                )
+                continue
 
         raise TypeError(
             f"Unsupported response type: {type(message).__name__} "
