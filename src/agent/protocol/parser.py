@@ -1,5 +1,5 @@
 import json
-from protocol.message import ToolCall, FinalAnswer
+from agent.protocol.message import ToolCall, FinalAnswer
 
 class InvalidResponse(Exception):
     pass
