@@ -1,7 +1,7 @@
 from agent.protocol.parser import parse_response
 
 def test_parser_call():
-    response = f'''
+    response = '''
     {
         "type": "tool_call",
         "tool": "calculator",
