@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     openai_model : str = "gpt-4.1-mini"
 
     ollama_base_url : str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5-coder:3b"
+    ollama_model: str = "llama3.2:3b"
 
     @model_validator(mode = "after")
     def validate_provider_configuration(self):
